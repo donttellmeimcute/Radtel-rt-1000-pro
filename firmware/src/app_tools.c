@@ -276,6 +276,7 @@ static void ab_enter(void)
     lcd_text(8, 150, "Codigo fuente: GitHub", &FONT_SMALL, UI_DIM, UI_BG);
     lcd_text(8, 170, "donttellmeimcute/", &FONT_SMALL, UI_DIM, UI_BG);
     lcd_text(8, 190, "Radtel-rt-1000-pro", &FONT_SMALL, UI_DIM, UI_BG);
+    lcd_text(8, 216, "lyra XE1POC", &FONT_SMALL, UI_FG, UI_BG);
     ui_footer("EXIT:salir");
 }
 static void ab_key(key_event_t *e) { if (e->ev == EV_PRESS && e->key == KEY_EXIT) app_goto(SCR_MAIN); }
