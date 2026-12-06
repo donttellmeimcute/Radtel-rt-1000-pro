@@ -5,7 +5,7 @@
 #include <string.h>
 
 #define SET_MAGIC 0x4F525431u   /* "1TRO" */
-#define SET_VERSION 3
+#define SET_VERSION 4
 
 settings_t g_set;
 static uint32_t dirty_at;
@@ -52,8 +52,46 @@ void settings_defaults(void)
 static int try_load(uint32_t addr)
 {
     spiflash_read(addr, &g_set, sizeof(g_set));
+    if (g_set.magic == SET_MAGIC && g_set.version == 3 &&
+        g_set.size == offsetof(settings_t, v3_crc) + sizeof(uint32_t) &&
+        g_set.v3_crc == crc32(&g_set, offsetof(settings_t, v3_crc))) {
+        memset(g_set.auto_vfo, 0, sizeof(g_set.auto_vfo));
+        memset(g_set.auto_memory, 0, sizeof(g_set.auto_memory));
+        g_set.version = SET_VERSION;
+        g_set.size = sizeof(g_set);
+        return 1;
+    }
     return g_set.magic == SET_MAGIC && g_set.version == SET_VERSION && g_set.size == sizeof(g_set) &&
            g_set.crc == crc32(&g_set, offsetof(settings_t, crc));
+}
+
+int settings_auto_slot(int area)
+{
+    if (area < 0 || area > 1) return -1;
+    const area_t *a = &g_set.area[area];
+    if (a->mode == AREA_VFO) return CHANNEL_COUNT + area;
+    return a->mode == AREA_MR ? a->ch : zone_channel(a->zone, a->zone_pos);
+}
+
+int settings_auto_enabled(int slot)
+{
+    if ((unsigned)slot < CHANNEL_COUNT)
+        return (g_set.auto_memory[slot / 8] >> (slot % 8)) & 1;
+    if (slot == CHANNEL_COUNT || slot == CHANNEL_COUNT + 1)
+        return g_set.auto_vfo[slot - CHANNEL_COUNT] != 0;
+    return 0;
+}
+
+void settings_auto_set(int slot, int enabled)
+{
+    if ((unsigned)slot < CHANNEL_COUNT) {
+        uint8_t mask = (uint8_t)(1u << (slot % 8));
+        if (enabled) g_set.auto_memory[slot / 8] |= mask;
+        else g_set.auto_memory[slot / 8] &= (uint8_t)~mask;
+    } else if (slot == CHANNEL_COUNT || slot == CHANNEL_COUNT + 1) {
+        g_set.auto_vfo[slot - CHANNEL_COUNT] = enabled != 0;
+    } else return;
+    settings_mark_dirty();
 }
 
 void settings_load(void)

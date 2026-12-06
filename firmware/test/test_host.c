@@ -56,6 +56,12 @@ int main(void)
     uint32_t w = dcs_golay_word(0023);
     printf("DCS 023 golay = 0x%06X\n", (unsigned)w);
     uint16_t lo, hi; assert(dtmf_freqs('5', &lo, &hi) && lo == 770 && hi == 1336);
+    uint8_t auto_frame[AX25_MAX_FRAME];
+    int len = ax25_build_ui(auto_frame, "APRS", "XE1POC", "WIDE1-1", "!data");
+    assert(ax25_aprs_ui(auto_frame, len));
+    assert(!ax25_aprs_ui(auto_frame, 14));
+    auto_frame[21] = 0;
+    assert(!ax25_aprs_ui(auto_frame, len));
     puts("OK");
     return 0;
 }

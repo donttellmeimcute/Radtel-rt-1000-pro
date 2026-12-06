@@ -36,11 +36,19 @@ static const char *const L_STE[] = {"OFF", "55Hz", "120g", "180g", "240g"};
 static const char *const L_UNITS[] = {"Metrico", "Imperial"};
 
 /* Campos temporales para editar bits del VFO activo */
+static uint8_t auto_rx;
+static void apply_auto(void)
+{
+    settings_auto_set(settings_auto_slot(g_set.active), auto_rx);
+    app_retune();
+}
+
 static uint8_t v_mod, v_bw, v_pwr, v_scr, v_ste;
 static int32_t v_offset;
 
 static void vfo_pull(void)
 {
+    auto_rx = settings_auto_enabled(settings_auto_slot(g_set.active));
     channel_t *c = &g_set.area[g_set.active].vfo;
     v_mod = (uint8_t)ch_mod(c); v_bw = (uint8_t)ch_narrow(c); v_pwr = (uint8_t)ch_high_power(c);
     v_scr = (uint8_t)ch_scrambler(c); v_ste = (uint8_t)ch_ste(c);
@@ -84,6 +92,7 @@ static item_t items[] = {
     {"Frecuencimetro", T_ACTION, 0, 0, 0, 0, goto_fcount, 0},
     {"Espectro", T_ACTION, 0, 0, 0, 0, goto_spec, 0},
     /* VFO activo */
+    {"AUTO digital RX", T_BOOL, &auto_rx, 0, 1, L_OFFON, apply_auto, 0},
     {"Modulacion", T_LIST, &v_mod, 0, 3, L_MOD, vfo_push, 1},
     {"Ancho de banda", T_LIST, &v_bw, 0, 1, L_BW, vfo_push, 1},
     {"Potencia", T_LIST, &v_pwr, 0, 1, L_PWR, vfo_push, 1},
@@ -358,6 +367,7 @@ static void act_save_channel(void)
     for (int i = 0; i < CHANNEL_COUNT; i++) {
         if (!channel_load((uint16_t)i, &c)) {
             channel_save((uint16_t)i, &g_set.area[g_set.active].vfo);
+            settings_auto_set(i, g_set.auto_vfo[g_set.active]);
             char b[24]; sprintf(b, "Guardado CH-%03d", i + 1);
             app_toast(b);
             return;
@@ -371,6 +381,7 @@ static void act_delete_channel(void)
     area_t *a = &g_set.area[g_set.active];
     if (a->mode != AREA_MR) { app_toast("Solo en modo MR"); return; }
     channel_erase(a->ch);
+    settings_auto_set(a->ch, 0);
     app_toast("Canal borrado");
 }
 

@@ -70,7 +70,10 @@ static void draw_area(int a)
     static const char *mods[4] = {"FM", "AM", "USB", "LSB"};
     char rt[10], tt[10];
     fmt_tone(rt, c.rx_tone); fmt_tone(tt, c.tx_tone);
-    sprintf(b, "%s %s %s", mods[ch_mod(&c)], ch_narrow(&c) ? "N" : "W", ch_high_power(&c) ? "H" : "L");
+    const char *mode_name = mods[ch_mod(&c)];
+    if (settings_auto_enabled(settings_auto_slot(a)))
+        mode_name = aprs_auto_heard(c.rx) ? "AUTO AX.25" : "AUTO RX";
+    sprintf(b, "%s %s %s", mode_name, ch_narrow(&c) ? "N" : "W", ch_high_power(&c) ? "H" : "L");
     lcd_text(6, y + 66, b, &FONT_SMALL, UI_FG, bg);
     if (c.tx != c.rx) {
         int32_t off = (int32_t)c.tx - (int32_t)c.rx;
@@ -250,10 +253,8 @@ static void dual_watch_tick(void)
     if (g_radio.state != RS_RX || g_radio.sq_open || scanning) return;
     if (now - dw_switch_ms < (dw_listening_other ? 60u : 400u)) return;
     dw_switch_ms = now;
-    channel_t c;
     dw_listening_other ^= 1;
-    app_area_channel(dw_listening_other ? g_set.active ^ 1 : g_set.active, &c);
-    radio_tune(&c);
+    app_tune_area(dw_listening_other ? g_set.active ^ 1 : g_set.active);
 }
 
 static void m_tick(void)
@@ -273,6 +274,9 @@ static void m_tick(void)
     }
     /* medidor de RSSI */
     int a = dw_listening_other ? g_set.active ^ 1 : g_set.active;
+    static uint8_t shown_protocol[2];
+    uint8_t heard = g_radio.auto_rx && aprs_auto_heard(g_radio.cur.rx);
+    if (heard != shown_protocol[a]) { shown_protocol[a] = heard; draw_area(a); }
     int y = AREA_Y(a) + 108;
     int px = g_radio.sq_open ? (g_radio.rssi_dbm + 130) * 200 / 80 : 0;
     if (px != last_rssi_px[a]) {

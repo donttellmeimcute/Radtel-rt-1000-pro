@@ -83,10 +83,16 @@ typedef struct {
     uint8_t  bc_bw, bc_agc, bc_volume;
     int16_t  bc_bfo;
     uint8_t  bc_ssb_lsb;
+    uint32_t v3_crc;             /* posición original para leer ajustes v3 */
+    uint8_t auto_vfo[2];
+    uint8_t auto_memory[(CHANNEL_COUNT + 7) / 8];
     uint32_t crc;
 } settings_t;
 
 extern settings_t g_set;
+int settings_auto_slot(int area);
+int settings_auto_enabled(int slot);
+void settings_auto_set(int slot, int enabled);
 void settings_load(void);
 void settings_save(void);
 void settings_defaults(void);

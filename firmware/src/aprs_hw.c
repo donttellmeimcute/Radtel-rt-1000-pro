@@ -37,6 +37,8 @@ void aprs_hw_init(ax25_rx_cb cb)
 void aprs_hw_rx_enable(int on)
 {
     if (mode == 2) return;
+    TMR3->ctrl1 = 0;
+    if (on) afsk_rx_init_rate(&rx, rx.cb, TICK_HZ);
     mode = on ? 1 : 0;
     if (!variant) gpio_write(PIN_APRS_EN_V0, on);
     if (on) TMR3->ctrl1 = 1; else TMR3->ctrl1 = 0;

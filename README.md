@@ -132,3 +132,9 @@ python3 tools/ghidra/resolve_literals.py stock.bin decomp.c decomp_resuelto.c
 Codigo propio bajo licencia Apache-2.0 (ver `LICENSE`). Las fuentes de mapa de bits se generan de
 DejaVu Sans Mono (licencia libre de Bitstream Vera/DejaVu). Este proyecto no contiene codigo ni datos
 del firmware original de Radtel; las herramientas solo trabajan sobre archivos que el usuario ya posee.
+
+### AUTO digital de recepción
+
+Activa **AUTO digital RX** en el menú para el VFO o canal seleccionado. El BK4819 queda en FM y el decodificador AFSK busca paquetes AX.25 UI a 1200 baudios. La pantalla muestra **AUTO AX.25** después de recibir direcciones, control, identificador de protocolo y FCS válidos. El PTT y las balizas APRS quedan inhibidos durante la escucha. Guardar un VFO conserva AUTO en la memoria. Los ajustes anteriores se migran y los registros de canal conservan el formato del CPS original.
+
+Esta versión no contiene decodificadores de voz DMR, P25 o NXDN ni un seguidor de sistemas troncalizados. Se comprobó la compilación para el AT32 y la recepción de tramas AFSK en el simulador. Faltan pruebas con señal RF en las distintas revisiones de la placa.

@@ -6,6 +6,7 @@ typedef enum { RS_IDLE, RS_RX, RS_TX } radio_state_t;
 
 typedef struct {
     radio_state_t state;
+    uint8_t auto_rx, auto_tx_blocked;
     uint8_t  sq_open;        /* senal recibida (squelch abierto) */
     uint8_t  monitor;        /* forzar apertura del squelch */
     int16_t  rssi_dbm;

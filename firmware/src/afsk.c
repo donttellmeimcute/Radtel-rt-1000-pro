@@ -3,6 +3,24 @@
 #include <stdio.h>
 
 /* ===================== AX.25 ===================== */
+/* The HDLC receiver has already verified the frame check sequence. */
+int ax25_aprs_ui(const uint8_t *frame, int len)
+{
+    if (!frame || len < 17) return 0;
+    for (int addr = 0; addr < 10; ++addr) {
+        int pos = addr * 7;
+        if (pos + 7 > len) return 0;
+        for (int i = 0; i < 6; ++i) {
+            unsigned c = frame[pos+i] >> 1;
+            if ((frame[pos+i] & 1) || (!(c >= 'A' && c <= 'Z') &&
+                !(c >= '0' && c <= '9') && (c != ' ' || i == 0))) return 0;
+        }
+        if (frame[pos+6] & 1)
+            return addr >= 1 && pos + 9 < len && frame[pos+7] == 0x03 && frame[pos+8] == 0xf0;
+    }
+    return 0;
+}
+
 uint16_t ax25_fcs(const uint8_t *d, int n)
 {
     uint16_t crc = 0xFFFF;

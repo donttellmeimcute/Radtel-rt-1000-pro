@@ -20,6 +20,7 @@ typedef struct {
 /* Construye una trama UI APRS. path puede ser NULL o "WIDE1-1,WIDE2-1" */
 int ax25_build_ui(uint8_t *out, const char *dest, const char *src, const char *path,
                   const char *info);
+int ax25_aprs_ui(const uint8_t *frame, int len);
 uint16_t ax25_fcs(const uint8_t *d, int n);
 void afsk_tx_start(afsk_tx_t *t, const uint8_t *frame_wo_fcs, int len);
 /* Devuelve muestra de 8 bits (centrada en 128) o -1 al terminar */

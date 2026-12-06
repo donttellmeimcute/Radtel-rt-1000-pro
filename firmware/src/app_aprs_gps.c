@@ -112,13 +112,22 @@ static aprs_msg_t rxlist[RXLIST];
 static uint8_t rx_head, rx_count;
 static volatile uint16_t pending_len;
 static uint8_t pending[AX25_MAX_FRAME];
+static volatile uint32_t pending_hz;
+static uint32_t heard_hz, heard_ms;
+int aprs_auto_heard(uint32_t freq)
+{
+    return freq && freq == heard_hz && g_ticks_ms - heard_ms < 5000u;
+}
+
 static uint32_t last_beacon_ms;
 static uint8_t beacon_state;      /* 0 nada, 1 esperando TX listo, 2 transmitiendo */
 static uint32_t beacon_t0;
 
 static void on_frame(const uint8_t *f, int n)   /* desde la interrupcion TMR3 */
 {
-    if (pending_len || n > AX25_MAX_FRAME) return;
+    if (pending_len || n <= 0 || n > AX25_MAX_FRAME) return;
+    if (g_radio.auto_rx && !ax25_aprs_ui(f, n)) return;
+    pending_hz = g_radio.auto_rx ? g_radio.cur.rx : 0;
     memcpy(pending, f, (size_t)n);
     pending_len = (uint16_t)n;
 }
@@ -142,10 +151,12 @@ static void frame_to_text(const uint8_t *f, int n, char *out, int max)
     decode_call(f, call); o += snprintf(out + o, (size_t)(max - o), "%s", call);
     i = 14;
     while (!(f[i - 1] & 1) && i + 7 <= n) {
+        if (o >= max - 1) { out[max-1] = 0; return; }
         decode_call(f + i, call);
         o += snprintf(out + o, (size_t)(max - o), ",%s%s", call, (f[i + 6] & 0x80) ? "*" : "");
         i += 7;
     }
+    if (o >= max - 1) { out[max-1] = 0; return; }
     i += 2;
     if (o < max - 1) out[o++] = ':';
     for (; i < n && o < max - 1; i++) out[o++] = (f[i] >= 32 && f[i] < 127) ? (char)f[i] : '.';
@@ -169,7 +180,7 @@ static void log_frame(const uint8_t *f, int n)
 
 void aprs_beacon_now(void)
 {
-    if (beacon_state) return;
+    if (g_radio.auto_tx_blocked || beacon_state) return;
     if (!strcmp(g_set.aprs_call, "NOCALL") || !g_set.aprs_call[0]) { app_toast("Configura indicativo APRS"); return; }
     if (!radio_tx_allowed(g_set.aprs_freq)) { app_toast("APRS: TX no permitido"); return; }
     beacon_state = 1;
@@ -201,6 +212,7 @@ void aprs_service(void)
 {
     static uint8_t inited, rx_on;
     if (!inited) { inited = 1; aprs_hw_init(on_frame); }
+    if (beacon_state == 1 && g_radio.auto_tx_blocked) beacon_state = 0;
     if (beacon_state == 1 && g_radio.state != RS_TX) beacon_start();
     if (beacon_state == 2 && (!aprs_hw_tx_busy() || g_ticks_ms - beacon_t0 > 5000)) {
         beacon_state = 0;
@@ -213,9 +225,15 @@ void aprs_service(void)
         last_beacon_ms = g_ticks_ms;
         aprs_beacon_now();
     }
-    uint8_t want_rx = g_set.aprs_rx && g_radio.state == RS_RX && !beacon_state;
-    if (want_rx != rx_on) { rx_on = want_rx; aprs_hw_rx_enable(want_rx); }
+    uint8_t want_rx = (g_radio.auto_rx || g_set.aprs_rx) && g_radio.state == RS_RX && !beacon_state;
+    static uint32_t rx_freq;
+    if (want_rx != rx_on || (want_rx && rx_freq != g_radio.cur.rx)) {
+        rx_on = want_rx;
+        rx_freq = g_radio.cur.rx;
+        aprs_hw_rx_enable(want_rx);
+    }
     if (pending_len) {
+        if (pending_hz) { heard_hz = pending_hz; heard_ms = g_ticks_ms; }
         aprs_msg_t *m = &rxlist[rx_head];
         frame_to_text(pending, pending_len, m->text, sizeof(m->text));
         m->hh = g_gps.hh; m->mm = g_gps.mm;

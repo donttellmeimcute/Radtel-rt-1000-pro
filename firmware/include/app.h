@@ -26,6 +26,8 @@ void app_goto(screen_t s);
 void app_redraw(void);
 void app_area_channel(int area, channel_t *out);   /* canal efectivo del area */
 void app_retune(void);
+void app_tune_area(int area);
+int aprs_auto_heard(uint32_t freq);
 void app_backlight_kick(void);
 void app_side_function(uint8_t fn);
 void app_toast(const char *msg);

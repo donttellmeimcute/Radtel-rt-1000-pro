@@ -77,12 +77,20 @@ void app_area_channel(int a, channel_t *out)
     }
 }
 
-void app_retune(void)
+void app_tune_area(int area)
 {
     channel_t c;
-    app_area_channel(g_set.active, &c);
+    app_area_channel(area, &c);
+    g_radio.auto_rx = settings_auto_enabled(settings_auto_slot(area));
+    g_radio.auto_tx_blocked = g_radio.auto_rx || settings_auto_enabled(settings_auto_slot(g_set.active));
+    if (g_radio.auto_rx) {
+        ch_set_mod(&c, MOD_FM);
+        c.rx_tone = 0;
+    }
     radio_tune(&c);
 }
+
+void app_retune(void) { app_tune_area(g_set.active); }
 
 /* ------------------------------------------------------------------ */
 /* PTT / TX                                                           */
