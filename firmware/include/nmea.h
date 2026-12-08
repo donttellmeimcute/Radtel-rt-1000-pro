@@ -9,5 +9,5 @@ typedef struct {
     uint8_t sats;
     uint8_t hh, mm, ss, day, mon, year;
 } gps_fix_t;
-/* Alimentar byte a byte; devuelve 1 cuando se completo una sentencia valida */
+/* Alimentar byte a byte; 1 para RMC valido, 2 para GGA valido, 0 para los demas. */
 int nmea_feed(gps_fix_t *fix, char c);

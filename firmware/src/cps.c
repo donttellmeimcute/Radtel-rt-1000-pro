@@ -3,6 +3,7 @@
 #include "spiflash.h"
 #include "layout.h"
 #include "system.h"
+#include "satellite_catalog.h"
 #include <string.h>
 
 #define ACK 0x06
@@ -26,7 +27,8 @@ void cps_init(void) { len = 0; need = 0; active = 0; }
 
 static int frame_len(uint8_t c)
 {
-    if (c == 0x34) return 5;
+    if (c == 0x34 || c == 0xB1) return 5;
+    if (c == 0xB0) return 1028;
     if (c == 0x35) return 9;
     if (c == 0x52) return 4;
     if (c == 0x40 || (c >= 0x90 && c <= 0xA5)) return 1028;
@@ -66,6 +68,14 @@ static void handle_frame(void)
         if (sub == 0x10) { active = 1; uart_pc_putc(ACK); }
         else if (sub == 0xEE) { active = 0; ended = 1; uart_pc_putc(ACK); }
         else uart_pc_putc(ACK);
+    } else if (c == 0xB1) {
+        if (active && buf[1] == 'S' && buf[2] == 'A' && buf[3] == 'T') {
+            static const char signature[] = "SAT1";
+            uart_pc_write(signature, sizeof(signature) - 1u);
+        } else uart_pc_putc(0xFF);
+    } else if (c == 0xB0) {
+        bool ok = active && buf[1] == 'S' && buf[2] == 1u && satellite_catalog_install(buf + 3);
+        uart_pc_putc(ok ? ACK : 0xFF);
     } else if (c == 0x52) {
         uint16_t blk = (uint16_t)(buf[1] << 8 | buf[2]);
         static uint8_t out[1028];

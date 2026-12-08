@@ -16,6 +16,7 @@
 #include <string.h>
 
 gps_fix_t g_gps;
+uint32_t g_gps_rmc_ms;
 uint8_t g_aprs_unread;
 
 /* ============================ GPS ============================ */
@@ -53,7 +54,8 @@ void gps_service(void)
     if (!applied) { applied = 1; gps_apply(); }
     if (!gps_running) return;
     int c;
-    while ((c = uart_gps_getc()) >= 0) nmea_feed(&g_gps, (char)c);
+    while ((c = uart_gps_getc()) >= 0)
+        if (nmea_feed(&g_gps, (char)c) == 1) g_gps_rmc_ms = g_ticks_ms;
     if (g_set.gps_track && g_gps.valid && g_ticks_ms - last_track_ms > g_set.gps_track_s * 1000u) {
         last_track_ms = g_ticks_ms;
         track_append();
@@ -180,7 +182,7 @@ static void log_frame(const uint8_t *f, int n)
 
 void aprs_beacon_now(void)
 {
-    if (g_radio.auto_tx_blocked || beacon_state) return;
+    if (g_radio.auto_tx_blocked || g_radio.satellite_rx || beacon_state) return;
     if (!strcmp(g_set.aprs_call, "NOCALL") || !g_set.aprs_call[0]) { app_toast("Configura indicativo APRS"); return; }
     if (!radio_tx_allowed(g_set.aprs_freq)) { app_toast("APRS: TX no permitido"); return; }
     beacon_state = 1;
@@ -212,7 +214,7 @@ void aprs_service(void)
 {
     static uint8_t inited, rx_on;
     if (!inited) { inited = 1; aprs_hw_init(on_frame); }
-    if (beacon_state == 1 && g_radio.auto_tx_blocked) beacon_state = 0;
+    if (beacon_state == 1 && (g_radio.auto_tx_blocked || g_radio.satellite_rx)) beacon_state = 0;
     if (beacon_state == 1 && g_radio.state != RS_TX) beacon_start();
     if (beacon_state == 2 && (!aprs_hw_tx_busy() || g_ticks_ms - beacon_t0 > 5000)) {
         beacon_state = 0;

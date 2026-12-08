@@ -203,7 +203,7 @@ int radio_tx_start(void)
 {
     const channel_t *c = &g_radio.cur;
     uint32_t f = c->tx;
-    if (g_radio.auto_tx_blocked || g_set.killed) return -3;
+    if (g_radio.auto_tx_blocked || g_radio.satellite_rx || g_set.killed) return -3;
     if (!radio_tx_allowed(f)) return -1;
     if (ch_busy_lock(c) && g_radio.sq_open) return -2;
     int mod = ch_mod(c);

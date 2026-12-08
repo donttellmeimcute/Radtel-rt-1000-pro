@@ -72,6 +72,7 @@ static void apply_brightness(void) { app_backlight_kick(); extern void app_bl_ap
 static void apply_radio(void) { app_retune(); }
 static void goto_bcast(void) { app_goto(SCR_BCAST); }
 static void goto_aprs(void) { app_goto(SCR_APRS); }
+static void goto_satellite(void) { app_goto(SCR_SATELLITE); }
 static void goto_gps(void) { app_goto(SCR_GPS); }
 static void goto_dtmf(void) { app_goto(SCR_DTMF); }
 static void goto_tscan(void) { app_goto(SCR_TONESCAN); }
@@ -87,6 +88,7 @@ static item_t items[] = {
     {"Lista de canales", T_ACTION, 0, 0, 0, 0, goto_chlist, 0},
     {"APRS", T_ACTION, 0, 0, 0, 0, goto_aprs, 0},
     {"GPS", T_ACTION, 0, 0, 0, 0, goto_gps, 0},
+    {"Satelites FM", T_ACTION, 0, 0, 0, 0, goto_satellite, 0},
     {"DTMF enviar", T_ACTION, 0, 0, 0, 0, goto_dtmf, 0},
     {"Busca CTCSS/DCS", T_ACTION, 0, 0, 0, 0, goto_tscan, 0},
     {"Frecuencimetro", T_ACTION, 0, 0, 0, 0, goto_fcount, 0},

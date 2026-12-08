@@ -41,12 +41,16 @@ static int32_t parse_coord(const char *s, char hemi)
 
 static int two(const char *s) { return (s[0] - '0') * 10 + (s[1] - '0'); }
 
-static void parse(gps_fix_t *f)
+static int parse(gps_fix_t *f)
 {
     const char *s = buf + 3;   /* saltar "$GP" */
     if (!strncmp(s, "RMC,", 4)) {
         const char *t = field(buf, 1), *st = field(buf, 2), *d = field(buf, 9);
-        if (t[0] && t[1]) { f->hh = two(t); f->mm = two(t + 2); f->ss = two(t + 4); }
+        if (strspn(t, "0123456789") < 6u || strspn(d, "0123456789") != 6u) {
+            f->valid = 0;
+            return 0;
+        }
+        f->hh = two(t); f->mm = two(t + 2); f->ss = two(t + 4);
         f->valid = (*st == 'A');
         if (f->valid) {
             f->lat_e7 = parse_coord(field(buf, 3), *field(buf, 4));
@@ -54,11 +58,14 @@ static void parse(gps_fix_t *f)
             f->speed_kmh10 = (uint16_t)(parse_fixed(field(buf, 7), 1) * 1852 / 1000); /* nudos->km/h */
             f->course_deg10 = (uint16_t)parse_fixed(field(buf, 8), 1);
         }
-        if (d[0] && d[5]) { f->day = two(d); f->mon = two(d + 2); f->year = two(d + 4); }
+        f->day = two(d); f->mon = two(d + 2); f->year = two(d + 4);
+        return 1;
     } else if (!strncmp(s, "GGA,", 4)) {
         f->sats = (uint8_t)parse_fixed(field(buf, 7), 0);
         f->alt_dm = parse_fixed(field(buf, 9), 1);
+        return 2;
     }
+    return 0;
 }
 
 int nmea_feed(gps_fix_t *fix, char c)
@@ -73,8 +80,7 @@ int nmea_feed(gps_fix_t *fix, char c)
         uint8_t ck = 0;
         for (char *p = buf + 1; p < star; p++) ck ^= (uint8_t)*p;
         if (ck != (hexval(star[1]) << 4 | hexval(star[2]))) return 0;
-        parse(fix);
-        return 1;
+        return parse(fix);
     }
     buf[len++] = c;
     return 0;
