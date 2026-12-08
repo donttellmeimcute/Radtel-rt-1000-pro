@@ -6,7 +6,7 @@
 
 typedef enum {
     SCR_MAIN, SCR_MENU, SCR_BCAST, SCR_APRS, SCR_GPS, SCR_DTMF, SCR_TONESCAN, SCR_FCOUNT,
-    SCR_SPECTRUM, SCR_CHLIST, SCR_PC, SCR_KILLED, SCR_ABOUT,
+    SCR_SPECTRUM, SCR_CHLIST, SCR_PC, SCR_KILLED, SCR_ABOUT, SCR_SATELLITE,
 } screen_t;
 
 typedef struct {
@@ -18,6 +18,7 @@ typedef struct {
 
 extern screen_t g_screen;
 extern gps_fix_t g_gps;
+extern uint32_t g_gps_rmc_ms;
 extern uint8_t g_aprs_unread;
 
 void app_init(void);
@@ -33,6 +34,7 @@ void app_side_function(uint8_t fn);
 void app_toast(const char *msg);
 
 /* Pantallas (cada modulo exporta sus operaciones) */
+extern const screen_ops_t scr_satellite;
 extern const screen_ops_t scr_main, scr_menu, scr_bcast, scr_aprs, scr_gps, scr_dtmf,
     scr_tonescan, scr_fcount, scr_spectrum, scr_chlist, scr_about;
 

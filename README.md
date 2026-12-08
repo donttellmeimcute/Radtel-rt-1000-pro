@@ -93,6 +93,18 @@ python3 tools/extract_firmware.py Radtel_RT-1000Pro_Update_260611_3.exe -o stock
 python3 tools/flash.py -p /dev/ttyUSB0 stock.bin      # o usa el actualizador oficial
 ```
 
+## Satélites FM
+
+El firmware libre predice el siguiente pase en las próximas 24 horas y muestra azimut, elevación y cuenta regresiva. **Menú → Satélites FM** usa un fix GPS reciente con fecha y hora UTC válidas. Pulsa MENU en la pantalla del satélite para activar el ajuste Doppler de bajada durante el pase. EXIT devuelve el receptor al canal previo. La pantalla de satélites funciona en recepción.
+
+Con el radio encendido normalmente y el cable de programación conectado, instala un archivo de dos líneas orbitales (TLE) reciente. Indica por separado el ID NORAD y la frecuencia nominal de bajada en Hz de cada entrada.
+
+```sh
+python3 tools/satellite_tle.py --port COM3 --tle satelites.tle --downlink 25544=437800000
+```
+
+Puedes repetir `--downlink` para un máximo de seis satélites. Cada instalación sustituye el catálogo completo. El firmware verifica el par de TLE y conserva la generación previa si falla la escritura. Incluye el motor orbital fijo de RadioFoundry, con sus [avisos y atribuciones](firmware/third_party/radiofoundry). La predicción usa su modelo Kepler/J2 y está pendiente de prueba en un radio físico.
+
 ## Controles
 
 | Tecla | Pantalla principal |
