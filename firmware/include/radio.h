@@ -21,7 +21,7 @@ void radio_init(void);
 int  radio_band_of(uint32_t f10hz);               /* -1 fuera de cobertura */
 int  radio_tx_allowed(uint32_t f10hz);
 void radio_tune(const channel_t *c);              /* RX en el canal */
-int  radio_tx_start(void);                        /* 0 ok, <0 no permitido */
+int  radio_tx_start(int talkaround);                        /* 0 ok, <0 no permitido */
 void radio_tx_stop(void);
 void radio_poll(void);                            /* squelch, RSSI, audio (llamar ~cada 10 ms) */
 void radio_set_volume(uint8_t v);

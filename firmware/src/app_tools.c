@@ -18,7 +18,7 @@
 int dtmf_send_string(const char *s)
 {
     int was_rx = g_radio.state != RS_TX;
-    if (was_rx && radio_tx_start()) return -1;
+    if (was_rx && radio_tx_start(0)) return -1;
     delay_ms(g_set.dtmf_delay_100ms * 100u);
     bk4819_dtmf_tx_enable();
     for (; *s; s++) {

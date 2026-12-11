@@ -189,7 +189,7 @@ static void beacon_start(void)
     ch_set_high_power(&c, 1);
     aprs_hw_rx_enable(0);
     radio_tune(&c);
-    if (radio_tx_start()) { beacon_state = 0; app_retune(); return; }
+    if (radio_tx_start(0)) { beacon_state = 0; app_retune(); return; }
     bk4819_set_mic_gain(16);
     delay_ms(50);
     aprs_hw_tx(fr, n);

@@ -6,7 +6,7 @@
 enum { AREA_VFO = 0, AREA_MR = 1, AREA_ZONE = 2 };
 enum { SCAN_TO = 0, SCAN_CO = 1, SCAN_SE = 2 };
 enum { SK_NONE, SK_MONITOR, SK_SCAN, SK_BCAST, SK_APRS_BEACON, SK_TONE_SCAN, SK_ALARM, SK_POWER,
-       SK_VFO_MR, SK_DUAL, SK_LIGHT, SK_GPS, SK_COUNT };
+       SK_VFO_MR, SK_DUAL, SK_LIGHT, SK_GPS, SK_TALKAROUND, SK_COUNT };
 
 typedef struct {
     uint8_t  mode;               /* AREA_* */

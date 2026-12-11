@@ -28,7 +28,7 @@ static const char *const L_BW[] = {"Ancho", "Estrecho"};
 static const char *const L_PWR[] = {"Baja", "Alta"};
 static const char *const L_SCAN[] = {"Tiempo", "Portadora", "Parar"};
 static const char *const L_SK[] = {"Nada", "Monitor", "Escanear", "Radio AM/FM", "Baliza APRS", "Busca tono",
-                                   "Alarma", "Potencia", "VFO/MR", "Doble esc.", "Brillo", "GPS"};
+                                   "Alarma", "Potencia", "VFO/MR", "Doble esc.", "Brillo", "GPS", "Talk Around"};
 static const char *const L_ALARM[] = {"Local", "TX", "Ambos"};
 static const char *const L_PTTID[] = {"OFF", "Inicio", "Final", "Ambos"};
 static const char *const L_BAUD[] = {"4800", "9600", "14400", "19200", "38400", "56000", "57600", "115200", "128000", "256000"};

@@ -100,10 +100,14 @@ python3 tools/flash.py -p /dev/ttyUSB0 stock.bin      # o usa el actualizador of
 | 0-9 | entrada directa de frecuencia (8 digitos) o numero de canal |
 | Arriba/Abajo, encoder | cambiar frecuencia / canal |
 | MENU | menu (largo: lista de canales) |
-| EXIT | borrar digito (largo: VFO -> MR -> Zona) |
+| EXIT | borrar dígito o volver (largo: abrir el VFO) |
 | `*` | escanear (largo: invertir TX/RX) |
 | `#` | cambiar area A/B (largo: bloquear teclado) |
-| Laterales | configurables (monitor, escaneo, radio AM/FM, baliza APRS, ...) |
+| Laterales | configurables, incluida la función Talk Around |
+
+Configura **Talk Around** en las opciones **Lateral 1/2 corto/largo** del menú.
+En FM con desplazamiento, la función hace que el PTT use la frecuencia y el subtono de recepción.
+Pulsa la tecla asignada de nuevo para volver al desplazamiento.
 
 La asignacion fisica de MENU/Arriba/Abajo/EXIT/`*`/`#` sigue los codigos de tecla del firmware
 original; si en tu radio no coinciden con los rotulos, ajusta `keymap` en `firmware/src/keys.c`.
