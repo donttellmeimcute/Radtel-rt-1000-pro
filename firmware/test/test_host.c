@@ -1,11 +1,42 @@
 /* Pruebas en PC de los modulos independientes del hardware:
- *   gcc -Iinclude -o /tmp/t test/test_host.c src/afsk.c src/nmea.c src/tones.c && /tmp/t */
+ *   gcc -Iinclude -o /tmp/t test/test_host.c src/afsk.c src/nmea.c src/tones.c src/battery.c && /tmp/t */
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
 #include "afsk.h"
 #include "nmea.h"
 #include "tones.h"
+#include "adc.h"
+#include "battery.h"
+
+static unsigned battery_reads;
+static uint16_t input_mv = 7800;
+uint16_t battery_mv(void)
+{
+    battery_reads++;
+    return input_mv;
+}
+
+static void test_battery(void)
+{
+    uint32_t start = UINT32_MAX - 30000u;
+    assert(!battery_shutdown_due(start) && battery_last_mv() == 7800);
+    input_mv = 5800;
+    for (uint32_t ms = 1; ms < 60000u; ms++) {
+        assert(!battery_shutdown_due(start + ms));
+        assert(battery_last_mv() == 7800);
+    }
+    assert(battery_reads == 1);
+    assert(!battery_shutdown_due(start + 60000u) && battery_last_mv() == 5800);
+    input_mv = 7400;
+    assert(!battery_shutdown_due(start + 65000u) && battery_last_mv() == 7400);
+    assert(battery_reads == 3);
+    input_mv = 5800;
+    for (uint32_t ms = 65001u; ms < 150000u; ms++)
+        assert(!battery_shutdown_due(start + ms));
+    assert(battery_shutdown_due(start + 150000u) && battery_reads == 9);
+    puts("Bateria: inicio, intervalo de 60 s, desbordamiento, recuperacion y apagado OK");
+}
 
 static int got; static char gotinfo[256];
 static void cb(const uint8_t *f, int n)
@@ -17,6 +48,7 @@ static void cb(const uint8_t *f, int n)
 
 int main(void)
 {
+    test_battery();
     /* AFSK lazo TX->RX */
     uint8_t fr[AX25_MAX_FRAME]; char info[64];
     aprs_position(info, 194326000, -991332000, '/', '>', " RT-1000 libre");

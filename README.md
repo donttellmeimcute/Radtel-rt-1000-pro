@@ -12,6 +12,13 @@ Este repositorio contiene:
 > de registros salen del firmware original, pero algunos detalles estan marcados como "probable" en
 > `docs/`. Antes de usarlo lee la seccion *Seguridad*.
 
+## Lectura de batería
+
+El firmware mide el voltaje al iniciar y cada minuto. La barra de estado usa la última lectura.
+Si el voltaje cae por debajo de 5.9 V, detectarlo puede tardar hasta un minuto. A partir de
+esa lectura se mantienen las comprobaciones cada 5 segundos y el apagado después de seis
+lecturas bajas consecutivas. Una muestra inválida interrumpe la cuenta.
+
 ## Hardware (resumen)
 
 | Bloque | Componente | Conexion |

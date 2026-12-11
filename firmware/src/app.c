@@ -10,14 +10,14 @@
 #include "bk4819.h"
 #include "cps.h"
 #include "uart.h"
-#include "adc.h"
+#include "battery.h"
 #include "aprs_hw.h"
 #include <stdio.h>
 #include <string.h>
 
 screen_t g_screen;
 static const screen_ops_t *ops;
-static uint32_t last_key_ms, last_tick_ms, last_status_ms, last_poll_ms, last_batt_ms;
+static uint32_t last_key_ms, last_tick_ms, last_status_ms, last_poll_ms;
 static uint8_t backlight_on = 1;
 static char toast[32];
 static uint32_t toast_until;
@@ -210,21 +210,16 @@ static void handle_global_key(key_event_t *e)
     if (ops && ops->key) ops->key(e);
 }
 
-static void power_check(void)
+static void power_check(uint32_t now)
 {
-    uint16_t mv = battery_mv();
-    static uint8_t low_count;
-    if (mv < 5900 && mv > 1000) {
-        if (++low_count > 5) {
-            lcd_clear(C_BLACK);
-            lcd_backlight(0xFF);
-            lcd_text_center(150, "Bateria baja", &FONT_MEDIUM, C_RED, C_BLACK);
-            settings_save();
-            delay_ms(2000);
-            gpio_clr(PIN_POWER_HOLD);
-            for (;;) { }
-        }
-    } else low_count = 0;
+    if (!battery_shutdown_due(now)) return;
+    lcd_clear(C_BLACK);
+    lcd_backlight(0xFF);
+    lcd_text_center(150, "Bateria baja", &FONT_MEDIUM, C_RED, C_BLACK);
+    settings_save();
+    delay_ms(2000);
+    gpio_clr(PIN_POWER_HOLD);
+    for (;;) { }
 }
 
 void app_init(void)
@@ -233,6 +228,7 @@ void app_init(void)
     lcd_backlight(bl_levels[g_set.brightness % 5]);
     last_key_ms = g_ticks_ms;
     if (g_set.killed) { g_screen = SCR_KILLED; lcd_clear(C_BLACK); lcd_text_center(150, "BLOQUEADO", &FONT_MEDIUM, C_RED, C_BLACK); return; }
+    power_check(g_ticks_ms);
     app_retune();
     app_goto(SCR_MAIN);
 }
@@ -281,11 +277,11 @@ void app_loop(void)
         last_tick_ms = now;
         if (ops && ops->tick) ops->tick();
     }
+    power_check(now);
     if (now - last_status_ms >= 1000) {
         last_status_ms = now;
         ui_status_bar(0);
     }
-    if (now - last_batt_ms >= 5000) { last_batt_ms = now; power_check(); }
     if (toast_until && (int32_t)(now - toast_until) > 0) { toast_until = 0; app_redraw(); }
 
     /* Tiempo maximo de TX */

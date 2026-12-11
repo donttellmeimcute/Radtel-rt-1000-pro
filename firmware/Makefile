@@ -39,7 +39,7 @@ flash: $(BUILD)/rt1000.bin
 
 test:
 	mkdir -p $(BUILD)
-	gcc -Wall -Iinclude -o $(BUILD)/test_host test/test_host.c src/afsk.c src/nmea.c src/tones.c
+	gcc -Wall -Iinclude -o $(BUILD)/test_host test/test_host.c src/afsk.c src/nmea.c src/tones.c src/battery.c
 	$(BUILD)/test_host
 
 clean:

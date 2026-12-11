@@ -2,6 +2,7 @@
 #include "radio.h"
 #include "settings.h"
 #include "adc.h"
+#include "battery.h"
 #include "nmea.h"
 #include <stdio.h>
 #include <string.h>
@@ -30,7 +31,7 @@ void ui_status_bar(int force)
 {
     static int last_pct = -1, last_min = -1;
     static uint8_t last_flags = 0xFF;
-    uint16_t mv = battery_mv();
+    uint16_t mv = battery_last_mv();
     int pct = battery_percent(mv);
     uint8_t flags = (uint8_t)((g_set.key_lock ? 1 : 0) | (g_set.gps_on ? 2 : 0) | (g_gps.valid ? 4 : 0) |
                               (g_set.dual_watch ? 8 : 0) | (g_set.vox ? 16 : 0) | (g_aprs_unread ? 32 : 0) |
