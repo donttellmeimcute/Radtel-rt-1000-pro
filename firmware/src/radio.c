@@ -199,10 +199,10 @@ int radio_tx_allowed(uint32_t f)
     return 0;
 }
 
-int radio_tx_start(void)
+int radio_tx_start(int talkaround)
 {
     const channel_t *c = &g_radio.cur;
-    uint32_t f = c->tx;
+    uint32_t f = talkaround ? c->rx : c->tx;
     if (g_radio.auto_tx_blocked || g_set.killed) return -3;
     if (!radio_tx_allowed(f)) return -1;
     if (ch_busy_lock(c) && g_radio.sq_open) return -2;
@@ -216,7 +216,7 @@ int radio_tx_start(void)
     bk4819_set_af(0);
     select_band(f);
     bk4819_set_freq(f, cal_offset());
-    set_subtone(c->tx_tone);
+    set_subtone(talkaround ? c->rx_tone : c->tx_tone);
     bk4819_scrambler((uint8_t)ch_scrambler(c));
     bk4819_set_mic_gain(g_set.mic_gain);
     int narrow = ch_narrow(c);

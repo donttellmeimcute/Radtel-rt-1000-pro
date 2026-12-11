@@ -28,6 +28,9 @@ void app_area_channel(int area, channel_t *out);   /* canal efectivo del area */
 void app_retune(void);
 void app_tune_area(int area);
 int aprs_auto_heard(uint32_t freq);
+void main_open_vfo(void);
+int main_scan_active(void);
+int app_talkaround_active(void);
 void app_backlight_kick(void);
 void app_side_function(uint8_t fn);
 void app_toast(const char *msg);

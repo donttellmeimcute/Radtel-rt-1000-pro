@@ -22,6 +22,7 @@ static uint8_t backlight_on = 1;
 static char toast[32];
 static uint32_t toast_until;
 static uint8_t tx_via_ptt;
+static uint8_t talkaround;
 
 static const screen_ops_t *const screens[] = {
     [SCR_MAIN] = &scr_main, [SCR_MENU] = &scr_menu, [SCR_BCAST] = &scr_bcast,
@@ -77,6 +78,8 @@ void app_area_channel(int a, channel_t *out)
     }
 }
 
+int app_talkaround_active(void) { return talkaround; }
+
 void app_tune_area(int area)
 {
     channel_t c;
@@ -90,15 +93,21 @@ void app_tune_area(int area)
     radio_tune(&c);
 }
 
-void app_retune(void) { app_tune_area(g_set.active); }
+void app_retune(void)
+{
+    talkaround = 0;
+    app_tune_area(g_set.active);
+}
 
 /* ------------------------------------------------------------------ */
 /* PTT / TX                                                           */
 /* ------------------------------------------------------------------ */
 static void tx_begin(void)
 {
-    if (g_screen == SCR_BCAST) return;
-    int r = radio_tx_start();
+    if (g_screen == SCR_BCAST || g_radio.state == RS_TX) return;
+    if (talkaround)
+        app_tune_area(g_set.active);
+    int r = radio_tx_start(talkaround);
     if (r == -1) { app_toast("TX no permitido"); audio_beep(400, 200); return; }
     if (r == -2) { app_toast("Canal ocupado"); audio_beep(400, 200); return; }
     if (r == -3) { app_toast("Radio bloqueado"); return; }
@@ -138,6 +147,20 @@ void app_side_function(uint8_t fn)
     case SK_DUAL: g_set.dual_watch ^= 1; settings_mark_dirty(); ui_status_bar(1); break;
     case SK_LIGHT: g_set.brightness = (uint8_t)((g_set.brightness + 1) % 5); lcd_backlight(bl_levels[g_set.brightness]); settings_mark_dirty(); break;
     case SK_GPS: app_goto(SCR_GPS); break;
+    case SK_TALKAROUND: {
+        if (g_screen != SCR_MAIN || g_radio.state != RS_RX || main_scan_active() || g_set.key_lock)
+            break;
+        channel_t c;
+        app_area_channel(g_set.active, &c);
+        if (!talkaround && (settings_auto_enabled(settings_auto_slot(g_set.active)) ||
+                            ch_mod(&c) != MOD_FM || c.tx == c.rx || !radio_tx_allowed(c.tx) ||
+                            !radio_tx_allowed(c.rx))) {
+            app_toast("Talk Around no disponible");
+            break;
+        }
+        talkaround ^= 1;
+        app_redraw();
+    } break;
     default: break;
     }
 }
@@ -166,6 +189,22 @@ static void handle_global_key(key_event_t *e)
     if (g_set.key_lock && !(e->key == KEY_HASH && e->ev == EV_LONG)) {
         if (e->ev == EV_PRESS) app_toast("Teclado bloqueado (# largo)");
         return;
+    }
+    if (e->key == KEY_EXIT) {
+        static uint8_t exit_held;
+        if (e->ev == EV_PRESS) {
+            exit_held = 0;
+            return;
+        }
+        if (e->ev == EV_LONG) {
+            exit_held = 1;
+            if (g_radio.state != RS_TX)
+                main_open_vfo();
+            return;
+        }
+        if (e->ev != EV_RELEASE || exit_held)
+            return;
+        e->ev = EV_PRESS;
     }
     if (e->ev == EV_PRESS && g_set.key_beep) audio_beep(1000, 30);
     if (ops && ops->key) ops->key(e);

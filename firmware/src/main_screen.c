@@ -91,6 +91,7 @@ static void draw_area(int a)
 static void draw_footer(void)
 {
     if (scanning) ui_footer(scan_dir > 0 ? "Escaneando >>  (EXIT para parar)" : "Escaneando <<  (EXIT para parar)");
+    else if (app_talkaround_active()) ui_footer("Talk Around ON");
     else ui_footer("MENU  *:Escan  #:A/B  0..9:frec");
 }
 
@@ -99,6 +100,26 @@ static void m_enter(void)
     draw_area(0);
     draw_area(1);
     draw_footer();
+}
+
+int main_scan_active(void) { return scanning; }
+
+void main_open_vfo(void)
+{
+    if (alarm_on) {
+        extern void alarm_toggle(void);
+        alarm_toggle();
+    }
+    input_len = 0;
+    scanning = 0;
+    dw_listening_other = 0;
+    area_t *area = &g_set.area[g_set.active];
+    if (area->mode != AREA_VFO) {
+        area->mode = AREA_VFO;
+        settings_mark_dirty();
+    }
+    app_retune();
+    app_goto(SCR_MAIN);
 }
 
 void main_scan_toggle(void)
@@ -113,7 +134,7 @@ void alarm_toggle(void)
 {
     alarm_on ^= 1;
     if (!alarm_on) { audio_tone(0); gpio_clr(PIN_LED_RED); if (g_radio.state == RS_TX) radio_tx_stop(); }
-    else if (g_set.alarm_type >= 1) radio_tx_start();
+    else if (g_set.alarm_type >= 1) radio_tx_start(0);
 }
 
 static void step_freq(int dir)
@@ -212,9 +233,6 @@ static void m_key(key_event_t *e)
             uint32_t t = v->rx; v->rx = v->tx; v->tx = t;
             settings_mark_dirty(); app_retune(); draw_area(g_set.active);
         } else if (e->ev == EV_PRESS) main_scan_toggle();
-        break;
-    case KEY_EXIT:
-        if (e->ev == EV_LONG) { ar->mode = (uint8_t)((ar->mode + 1) % 3); settings_mark_dirty(); app_retune(); m_enter(); }
         break;
     case KEY_0:
         break;
