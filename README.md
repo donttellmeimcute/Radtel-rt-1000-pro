@@ -12,6 +12,12 @@ Este repositorio contiene:
 > de registros salen del firmware original, pero algunos detalles estan marcados como "probable" en
 > `docs/`. Antes de usarlo lee la seccion *Seguridad*.
 
+## Tema de pantalla
+
+En **Menú → Tema**, junto a **Brillo**, elige **Night Shift Green** y confirma con **MENU**.
+La pantalla usa texto verde sobre negro. **Original** restaura los colores de fábrica del
+firmware libre. El tema se guarda con los demás ajustes y no modifica el logo de inicio.
+
 ## Lectura de batería
 
 El firmware mide el voltaje al iniciar y cada minuto. La barra de estado usa la última lectura.

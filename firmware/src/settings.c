@@ -1,4 +1,5 @@
 #include "settings.h"
+#include "theme.h"
 #include "spiflash.h"
 #include "layout.h"
 #include "system.h"
@@ -6,6 +7,8 @@
 
 #define SET_MAGIC 0x4F525431u   /* "1TRO" */
 #define SET_VERSION 4
+#define THEME_TAG 0x47u
+_Static_assert(offsetof(settings_t, crc) == 756, "Mantener el formato de ajustes v4");
 
 settings_t g_set;
 static uint32_t dirty_at;
@@ -57,12 +60,17 @@ static int try_load(uint32_t addr)
         g_set.v3_crc == crc32(&g_set, offsetof(settings_t, v3_crc))) {
         memset(g_set.auto_vfo, 0, sizeof(g_set.auto_vfo));
         memset(g_set.auto_memory, 0, sizeof(g_set.auto_memory));
+        g_set.theme = THEME_ORIGINAL;
+        g_set.theme_tag = THEME_TAG;
         g_set.version = SET_VERSION;
         g_set.size = sizeof(g_set);
         return 1;
     }
-    return g_set.magic == SET_MAGIC && g_set.version == SET_VERSION && g_set.size == sizeof(g_set) &&
-           g_set.crc == crc32(&g_set, offsetof(settings_t, crc));
+    if (g_set.magic != SET_MAGIC || g_set.version != SET_VERSION || g_set.size != sizeof(g_set) ||
+        g_set.crc != crc32(&g_set, offsetof(settings_t, crc))) return 0;
+    /* El relleno de los registros v4 anteriores no define un tema. */
+    if (g_set.theme_tag != THEME_TAG || g_set.theme >= THEME_COUNT) g_set.theme = THEME_ORIGINAL;
+    return 1;
 }
 
 int settings_auto_slot(int area)
@@ -103,6 +111,7 @@ void settings_load(void)
 
 void settings_save(void)
 {
+    g_set.theme_tag = THEME_TAG;
     g_set.crc = crc32(&g_set, offsetof(settings_t, crc));
     spiflash_write(FLASH_OS_SETTINGS, &g_set, sizeof(g_set));
     spiflash_write(FLASH_OS_SETTINGS_BAK, &g_set, sizeof(g_set));

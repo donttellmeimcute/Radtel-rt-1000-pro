@@ -1,6 +1,7 @@
 /* Menu de ajustes generico: listas, numeros, interruptores, textos y acciones. */
 #include "app.h"
 #include "ui.h"
+#include "theme.h"
 #include "radio.h"
 #include "settings.h"
 #include "tones.h"
@@ -22,6 +23,7 @@ typedef struct {
 } item_t;
 
 static const char *const L_OFFON[] = {"OFF", "ON"};
+static const char *const L_THEME[THEME_COUNT] = {"Original", "Night Shift Green"};
 static const char *const L_STEP[] = {"0.25k", "0.5k", "1k", "1.25k", "2.5k", "5k", "6.25k", "8.33k", "10k", "12.5k", "20k", "25k", "50k", "100k"};
 static const char *const L_MOD[] = {"FM", "AM", "USB", "LSB"};
 static const char *const L_BW[] = {"Ancho", "Estrecho"};
@@ -120,6 +122,7 @@ static item_t items[] = {
     {"TX en todo rango", T_BOOL, &g_set.allow_tx_all, 0, 1, L_OFFON, 0, 0},
     /* pantalla y teclas */
     {"Brillo", T_NUM, &g_set.brightness, 0, 4, 0, apply_brightness, 0},
+    {"Tema", T_LIST, &g_set.theme, 0, THEME_COUNT - 1, L_THEME, app_redraw, 0},
     {"Luz apagado (s)", T_NUM, &g_set.backlight_s, 0, 120, 0, 0, 0},
     {"Pitido teclas", T_BOOL, &g_set.key_beep, 0, 1, L_OFFON, 0, 0},
     {"Voz", T_BOOL, &g_set.voice, 0, 1, L_OFFON, 0, 0},
@@ -389,6 +392,7 @@ static void act_reset(void)
 {
     settings_defaults();
     settings_save();
+    app_redraw();
     app_retune();
     app_toast("Ajustes restablecidos");
 }

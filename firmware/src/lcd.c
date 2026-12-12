@@ -6,6 +6,8 @@
  * Marco fisico: x 0..239 = RASET(0x2B), y 0..319 = CASET(0x2A) con y=0 abajo;
  * el flujo de pixeles va por columnas, de abajo hacia arriba.                   */
 #include "lcd.h"
+#include "settings.h"
+#include "theme.h"
 #include "gpio.h"
 #include "system.h"
 
@@ -117,7 +119,7 @@ void lcd_fill(int x, int y, int w, int h, uint16_t c)
 {
     if (!clip(&x, &y, &w, &h)) return;
     window(x, y, w, h);
-    uint16_t ic = (uint16_t)~c;
+    uint16_t ic = (uint16_t)~theme_color(g_set.theme, c);
     for (int32_t n = (int32_t)w * h; n > 0; n--) { wr8(ic >> 8); wr8(ic & 0xFF); }
 }
 
@@ -136,6 +138,8 @@ void lcd_bitmap(int x, int y, int w, int h, const uint8_t *bits, uint16_t fg, ui
 {
     if (x < 0 || y < 0 || x + w > LCD_W || y + h > LCD_H) return;
     int bpr = (w + 7) / 8;
+    fg = theme_color(g_set.theme, fg);
+    bg = theme_color(g_set.theme, bg);
     window(x, y, w, h);
     for (int cx = 0; cx < w; cx++)
         for (int ry = h - 1; ry >= 0; ry--)

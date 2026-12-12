@@ -86,6 +86,7 @@ typedef struct {
     uint32_t v3_crc;             /* posición original para leer ajustes v3 */
     uint8_t auto_vfo[2];
     uint8_t auto_memory[(CHANNEL_COUNT + 7) / 8];
+    uint8_t theme, theme_tag;    /* dos bytes de relleno de v4, sin mover el CRC */
     uint32_t crc;
 } settings_t;
 

@@ -41,6 +41,8 @@ test:
 	mkdir -p $(BUILD)
 	gcc -Wall -Iinclude -o $(BUILD)/test_host test/test_host.c src/afsk.c src/nmea.c src/tones.c src/battery.c
 	$(BUILD)/test_host
+	gcc -Wall -Wextra -Iinclude -o $(BUILD)/test_theme test/test_theme.c src/settings.c
+	$(BUILD)/test_theme
 
 clean:
 	rm -rf $(BUILD)
