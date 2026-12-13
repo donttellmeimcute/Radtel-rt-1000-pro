@@ -43,6 +43,9 @@ test:
 	$(BUILD)/test_host
 	gcc -Wall -Wextra -Iinclude -o $(BUILD)/test_theme test/test_theme.c src/settings.c
 	$(BUILD)/test_theme
+	gcc -Wall -Wextra -Werror -Iinclude -o $(BUILD)/test_satellite_catalog \
+		test/test_satellite_catalog.c src/satellite_catalog.c src/orbit.c
+	$(BUILD)/test_satellite_catalog
 
 clean:
 	rm -rf $(BUILD)
