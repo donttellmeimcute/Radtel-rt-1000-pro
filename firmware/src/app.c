@@ -28,7 +28,7 @@ static const screen_ops_t *const screens[] = {
     [SCR_MAIN] = &scr_main, [SCR_MENU] = &scr_menu, [SCR_BCAST] = &scr_bcast,
     [SCR_APRS] = &scr_aprs, [SCR_GPS] = &scr_gps, [SCR_DTMF] = &scr_dtmf,
     [SCR_TONESCAN] = &scr_tonescan, [SCR_FCOUNT] = &scr_fcount, [SCR_SPECTRUM] = &scr_spectrum,
-    [SCR_CHLIST] = &scr_chlist, [SCR_ABOUT] = &scr_about,
+    [SCR_CHLIST] = &scr_chlist, [SCR_ABOUT] = &scr_about, [SCR_SATELLITE] = &scr_satellite,
 };
 
 void app_toast(const char *m)
@@ -104,7 +104,7 @@ void app_retune(void)
 /* ------------------------------------------------------------------ */
 static void tx_begin(void)
 {
-    if (g_screen == SCR_BCAST || g_radio.state == RS_TX) return;
+    if (g_screen == SCR_BCAST || g_screen == SCR_SATELLITE || g_radio.state == RS_TX) return;
     if (talkaround)
         app_tune_area(g_set.active);
     int r = radio_tx_start(talkaround);
@@ -239,6 +239,7 @@ void app_loop(void)
     /* Sesion de programacion por PC */
     if (cps_poll()) {
         if (g_screen != SCR_PC) {
+            if (g_screen == SCR_SATELLITE) scr_satellite.leave();
             radio_sleep();
             g_screen = SCR_PC; ops = NULL;
             lcd_clear(UI_BG);

@@ -27,3 +27,5 @@
 #define FLASH_OS_SETTINGS_BAK 0x093000u
 #define FLASH_SSB_PATCH     0x094000u   /* "SSBP" + u32 len + datos (lo instala tools/install_ssb_patch.py) */
 #define FLASH_VOICE_INDEX   0x09C000u   /* indice de mensajes de voz (lo instala el usuario) */
+#define FLASH_SATELLITE_CATALOG 0x0D8000u  /* catalog journal, outside the factory CPS regions */
+#define FLASH_SATELLITE_BACKUP  0x0D9000u
